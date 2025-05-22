@@ -3,7 +3,7 @@ const { MongoClient, ServerApiVersion } = require('mongodb');
 require('dotenv').config();
 const cors = require('cors');
 const app = express();
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
@@ -38,10 +38,41 @@ app.get('/', (req, res) => {
   res.send('hobbyhub server is running');
 });
 
+// backend for all group
+
+app.get('/groups', async (req, res) => {
+  const result = await groupCollection.find().toArray();
+  res.send(result);
+});
+
 // create group server
 app.post('/groups', async (req, res) => {
   const newGroup = req.body;
   const result = await groupCollection.insertOne(newGroup);
+  res.send(result);
+});
+
+// backend for groupDetails
+// Get single group
+app.get('/groups/:id', async (req, res) => {
+  const id = req.params.id;
+  const group = await groupCollection.findOne({ _id: new ObjectId(id) });
+  res.send(group);
+});
+
+// Join group
+app.post('/joinGroup', async (req, res) => {
+  const joinData = req.body;
+  const exists = await joinedGroupsCollection.findOne({
+    groupId: joinData.groupId,
+    userEmail: joinData.userEmail,
+  });
+
+  if (exists) {
+    return res.send({ message: 'Already joined' });
+  }
+
+  const result = await joinedGroupsCollection.insertOne(joinData);
   res.send(result);
 });
 
