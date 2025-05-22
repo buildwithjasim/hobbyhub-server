@@ -38,6 +38,13 @@ app.get('/', (req, res) => {
   res.send('hobbyhub server is running');
 });
 
+// create group server
+app.post('/groups', async (req, res) => {
+  const newGroup = req.body;
+  const result = await groupCollection.insertOne(newGroup);
+  res.send(result);
+});
+
 app.listen(port, () => {
   console.log(`hobbyHube server is running on port ${port}`);
 });
