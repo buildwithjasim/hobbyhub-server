@@ -58,20 +58,25 @@ async function run() {
       res.send(result);
     });
 
-    // // Update a group
-    // app.put('/groups/:id', async (req, res) => {
-    //   const id = req.params.id;
-    //   const updated = req.body;
-    //   const filter = { _id: new ObjectId(id) };
-    //   const options = { upsert: false };
-    //   const updateDoc = { $set: updated };
-    //   const result = await groupsCollection.updateOne(
-    //     filter,
-    //     updateDoc,
-    //     options
-    //   );
-    //   res.send(result);
-    // });
+    app.put('/groups/:id', async (req, res) => {
+      const id = req.params.id;
+      const updatedGroup = req.body;
+
+      const filter = { _id: new ObjectId(id) };
+      const updateDoc = {
+        $set: {
+          category: updatedGroup.category,
+          description: updatedGroup.description,
+          location: updatedGroup.location,
+          maxMembers: updatedGroup.maxMembers,
+          startDate: updatedGroup.startDate,
+          imageURL: updatedGroup.imageURL,
+        },
+      };
+
+      const result = await groupsCollection.updateOne(filter, updateDoc);
+      res.send(result);
+    });
 
     // Test MongoDB connection
     await client.db('admin').command({ ping: 1 });
