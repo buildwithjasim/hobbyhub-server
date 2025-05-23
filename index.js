@@ -1,15 +1,19 @@
 const express = require('express');
-const { MongoClient, ServerApiVersion } = require('mongodb');
-require('dotenv').config();
 const cors = require('cors');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
+require('dotenv').config();
+
 const app = express();
-const port = process.env.PORT || 5000;
+const port = process.env.PORT || 3000;
+
+// Middleware
 app.use(cors());
 app.use(express.json());
 
+// MongoDB URI
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.jkw3zok.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
-// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+// MongoDB Client
 const client = new MongoClient(uri, {
   serverApi: {
     version: ServerApiVersion.v1,
@@ -20,62 +24,72 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
+    // Connect the client
     await client.connect();
-    // Send a ping to confirm a successful connection
+
+    const groupsCollection = client.db('groupDB').collection('groups');
+
+    // Get all groups
+    app.get('/groups', async (req, res) => {
+      const result = await groupsCollection.find().toArray();
+      res.send(result);
+    });
+
+    // Get single group
+    app.get('/groups/:id', async (req, res) => {
+      const id = req.params.id;
+      const result = await groupsCollection.findOne({ _id: new ObjectId(id) });
+      res.send(result);
+    });
+
+    // Create a group
+    app.post('/groups', async (req, res) => {
+      const group = req.body;
+      const result = await groupsCollection.insertOne(group);
+      res.send(result);
+    });
+
+    // Delete a group
+    app.delete('/groups/:id', async (req, res) => {
+      const id = req.params.id;
+      const result = await groupsCollection.deleteOne({
+        _id: new ObjectId(id),
+      });
+      res.send(result);
+    });
+
+    // // Update a group
+    // app.put('/groups/:id', async (req, res) => {
+    //   const id = req.params.id;
+    //   const updated = req.body;
+    //   const filter = { _id: new ObjectId(id) };
+    //   const options = { upsert: false };
+    //   const updateDoc = { $set: updated };
+    //   const result = await groupsCollection.updateOne(
+    //     filter,
+    //     updateDoc,
+    //     options
+    //   );
+    //   res.send(result);
+    // });
+
+    // Test MongoDB connection
     await client.db('admin').command({ ping: 1 });
-    console.log(
-      'Pinged your deployment. You successfully connected to MongoDB!'
-    );
+    console.log('✅ Connected to MongoDB!');
   } finally {
-    // Ensures that the client will close when you finish/error
+    // Optionally keep this open during development
     // await client.close();
   }
 }
+
 run().catch(console.dir);
 
+// Root endpoint
 app.get('/', (req, res) => {
-  res.send('hobbyhub server is running');
+  res.send('hobbyhub is running');
 });
 
-// backend for all group
-
-app.get('/groups', async (req, res) => {
-  const result = await groupCollection.find().toArray();
-  res.send(result);
-});
-
-// create group server
-app.post('/groups', async (req, res) => {
-  const newGroup = req.body;
-  const result = await groupCollection.insertOne(newGroup);
-  res.send(result);
-});
-
-// backend for groupDetails
-// Get single group
-app.get('/groups/:id', async (req, res) => {
-  const id = req.params.id;
-  const group = await groupCollection.findOne({ _id: new ObjectId(id) });
-  res.send(group);
-});
-
-// Join group
-app.post('/joinGroup', async (req, res) => {
-  const joinData = req.body;
-  const exists = await joinedGroupsCollection.findOne({
-    groupId: joinData.groupId,
-    userEmail: joinData.userEmail,
-  });
-
-  if (exists) {
-    return res.send({ message: 'Already joined' });
-  }
-
-  const result = await joinedGroupsCollection.insertOne(joinData);
-  res.send(result);
-});
-
+// Server start
 app.listen(port, () => {
-  console.log(`hobbyHube server is running on port ${port}`);
+  console.log(`✅ Server is running on port ${port}`);
 });
