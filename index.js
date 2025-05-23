@@ -49,15 +49,6 @@ async function run() {
       res.send(result);
     });
 
-    // Delete a group
-    app.delete('/groups/:id', async (req, res) => {
-      const id = req.params.id;
-      const result = await groupsCollection.deleteOne({
-        _id: new ObjectId(id),
-      });
-      res.send(result);
-    });
-
     app.put('/groups/:id', async (req, res) => {
       const id = req.params.id;
       const updatedGroup = req.body;
