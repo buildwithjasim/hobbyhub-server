@@ -24,9 +24,6 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    // Connect the client
-    await client.connect();
-
     const groupsCollection = client.db('groupDB').collection('groups');
 
     // Get all groups
@@ -80,7 +77,7 @@ async function run() {
 
     // Test MongoDB connection
     await client.db('admin').command({ ping: 1 });
-    console.log('✅ Connected to MongoDB!');
+    console.log('Connected to MongoDB!');
   } finally {
     // Optionally keep this open during development
     // await client.close();
@@ -89,12 +86,10 @@ async function run() {
 
 run().catch(console.dir);
 
-// Root endpoint
 app.get('/', (req, res) => {
   res.send('hobbyhub is running');
 });
 
-// Server start
 app.listen(port, () => {
   console.log(`✅ Server is running on port ${port}`);
 });
