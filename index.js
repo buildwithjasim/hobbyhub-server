@@ -1,7 +1,8 @@
 const express = require('express');
 const cors = require('cors');
-const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config();
+
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -24,6 +25,8 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
+    // Connect the client
+
     const groupsCollection = client.db('groupDB').collection('groups');
 
     // Get all groups
@@ -74,10 +77,6 @@ async function run() {
       const result = await groupsCollection.updateOne(filter, updateDoc);
       res.send(result);
     });
-
-    // Test MongoDB connection
-    await client.db('admin').command({ ping: 1 });
-    console.log('Connected to MongoDB!');
   } finally {
     // Optionally keep this open during development
     // await client.close();
